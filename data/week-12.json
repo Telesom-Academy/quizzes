@@ -1,0 +1,200 @@
+{
+  "week": 12,
+  "title": "Middleware, MVC, validation & error handling",
+  "objectives": [
+    "Write custom middleware and use common middleware (cors, morgan, express.json).",
+    "Organise an API with routes, controllers and services (MVC).",
+    "Validate request data with a schema library such as Zod.",
+    "Handle errors with a global error middleware, custom error classes and 404 routes.",
+    "Treat errors differently in development and production, and write API tests with Vitest and Supertest."
+  ],
+  "questions": [
+    {
+      "id": "w12-q01",
+      "objective": 0,
+      "type": "spot-the-bug",
+      "difficulty": "easy",
+      "question": "After adding this logger, every request hangs in Postman and never gets a response. Why?",
+      "code": [
+        "app.use((req, res, next) => {",
+        "  console.log(`${req.method} ${req.url}`);",
+        "});"
+      ],
+      "codeLang": "ts",
+      "options": [
+        "It never calls `next()`, so the request never reaches the routes",
+        "`console.log` blocks the server",
+        "Middleware must be `async`",
+        "`req.url` doesn't exist in Express"
+      ],
+      "answer": 0,
+      "explanation": "Middleware must either send a response or call `next()` to pass the request on. Otherwise the request just waits until the client gives up."
+    },
+    {
+      "id": "w12-q02",
+      "objective": 0,
+      "type": "predict-the-output",
+      "difficulty": "medium",
+      "question": "A client calls `GET /health`. Does `logger` log it?",
+      "code": [
+        "app.get(\"/health\", (req, res) => res.send(\"ok\"));",
+        "app.use(logger);",
+        "app.use(\"/books\", booksRouter);"
+      ],
+      "codeLang": "ts",
+      "options": [
+        "Yes, but only in development",
+        "Yes: `app.use` middleware always runs first, wherever it's written",
+        "No: Express runs middleware in order, and the `/health` route responds before reaching `logger`",
+        "No, because `logger` only runs for `/books`"
+      ],
+      "answer": 2,
+      "explanation": "Order matters in Express: each request goes down the list until something responds. Put app-wide middleware like `express.json()`, `cors()` and loggers before your routes."
+    },
+    {
+      "id": "w12-q03",
+      "objective": 1,
+      "type": "concept",
+      "difficulty": "medium",
+      "question": "The library API is split into routes → controllers → services. Which layer should never touch `req` or `res`?",
+      "options": [
+        "Controllers",
+        "Services",
+        "Routes",
+        "All three use them equally"
+      ],
+      "answer": 1,
+      "explanation": "Controllers translate HTTP (read `req`, send `res`). Services hold the business logic and data access, taking plain values like `createLoan(memberId, bookId)`. That makes them reusable and easy to test."
+    },
+    {
+      "id": "w12-q04",
+      "objective": 2,
+      "type": "predict-the-output",
+      "difficulty": "medium",
+      "question": "What does this log?",
+      "code": [
+        "const Book = z.object({",
+        "  title: z.string().min(1),",
+        "  copies: z.number().int().min(0),",
+        "});",
+        "",
+        "const result = Book.safeParse({ title: \"Maps\", copies: \"3\" });",
+        "console.log(result.success);"
+      ],
+      "codeLang": "ts",
+      "options": [
+        "`\"3\"`",
+        "`true`",
+        "It throws a `ZodError`",
+        "`false`"
+      ],
+      "answer": 3,
+      "explanation": "`\"3\"` is a string, not a number, so validation fails. `safeParse` never throws: it returns `{ success: false, error }`, which the controller turns into a 400 response."
+    },
+    {
+      "id": "w12-q05",
+      "objective": 2,
+      "type": "spot-the-bug",
+      "difficulty": "hard",
+      "question": "A client sends `PATCH /books/7` with only `{ \"title\": \"New title\" }`, but the book's `copies` is reset to 1. Why?",
+      "code": [
+        "const CreateBook = z.object({",
+        "  title: z.string().min(1),",
+        "  copies: z.number().int().min(0).default(1),",
+        "});",
+        "",
+        "const UpdateBook = CreateBook.partial();"
+      ],
+      "codeLang": "ts",
+      "options": [
+        "`z.number()` turns missing values into 1",
+        "`.partial()` makes every field required",
+        "PATCH requests can't be validated with Zod",
+        "`.partial()` keeps the `.default(1)`, so a missing `copies` is filled in as 1; build the update schema from fields without defaults"
+      ],
+      "answer": 3,
+      "explanation": "A default fills in any missing value, which is right when creating a book and wrong for a partial update. Define the fields once without defaults, then add `.default()` only in the create schema."
+    },
+    {
+      "id": "w12-q06",
+      "objective": 3,
+      "type": "spot-the-bug",
+      "difficulty": "medium",
+      "question": "Errors still come back as Express's default HTML page instead of this JSON. Why?",
+      "code": [
+        "app.use((err, req, res) => {",
+        "  res.status(err.status ?? 500).json({ error: err.message });",
+        "});"
+      ],
+      "codeLang": "ts",
+      "options": [
+        "Error middleware must take exactly four parameters: `(err, req, res, next)`",
+        "Error middleware must be registered first",
+        "`res.json` doesn't work in middleware",
+        "`err.status` should be `err.code`"
+      ],
+      "answer": 0,
+      "explanation": "Express recognises error middleware by its four parameters. With three, it's treated as normal middleware, and Express skips it when handling errors."
+    },
+    {
+      "id": "w12-q07",
+      "objective": 3,
+      "type": "concept",
+      "difficulty": "medium",
+      "question": "Where does the catch-all handler that returns `404 Not found` for unknown URLs go?",
+      "options": [
+        "Inside every controller",
+        "Before all routes, so it runs first",
+        "After all routes, and before the global error handler",
+        "After the global error handler"
+      ],
+      "answer": 2,
+      "explanation": "A request only reaches the catch-all if no route matched. If it came first, every request would get a 404. The error handler goes last so it can catch errors from everything above it."
+    },
+    {
+      "id": "w12-q08",
+      "objective": 3,
+      "type": "scenario",
+      "difficulty": "hard",
+      "question": "The library API uses Express 5. An `async` handler awaits a database call that throws, and there's no `try/catch`. What happens?",
+      "options": [
+        "Express 5 passes the rejected promise to the global error handler, which sends the error response",
+        "The server crashes",
+        "The request hangs forever",
+        "Express returns `200` with an empty body"
+      ],
+      "answer": 0,
+      "explanation": "Express 5 catches rejected promises from handlers and calls `next(err)` for you. In Express 4 you had to catch async errors yourself, which is why older tutorials wrap every handler in `try/catch`."
+    },
+    {
+      "id": "w12-q09",
+      "objective": 4,
+      "type": "concept",
+      "difficulty": "medium",
+      "question": "Why should the error response include `err.stack` in development but not in production?",
+      "options": [
+        "It makes production responses faster",
+        "Stack traces are too long for JSON",
+        "Production servers can't create stack traces",
+        "Stack traces help you debug, but in production they reveal file paths and internals to attackers"
+      ],
+      "answer": 3,
+      "explanation": "In production, send a safe message (\"Something went wrong\") and log the details on the server. Check `process.env.NODE_ENV` to decide what to include."
+    },
+    {
+      "id": "w12-q10",
+      "objective": 4,
+      "type": "concept",
+      "difficulty": "medium",
+      "question": "In an API test, what does Supertest's `request(app).post(\"/books\").send({...})` do?",
+      "options": [
+        "Calls the controller function directly, skipping middleware",
+        "Sends a real HTTP request to your Express app without you starting a server on a port",
+        "Opens Postman and runs the request",
+        "Sends the request to the live production API"
+      ],
+      "answer": 1,
+      "explanation": "Supertest runs the whole app (middleware, validation, routes, error handler) in the test process. You then check the result with Vitest, like `expect(res.status).toBe(201)`."
+    }
+  ]
+}

@@ -1,0 +1,215 @@
+{
+  "week": 9,
+  "title": "State, forms, effects & routing",
+  "objectives": [
+    "Manage component state with useState and update it immutably.",
+    "Handle events and build controlled forms with validation.",
+    "Lift state up and share it between sibling components.",
+    "Use useEffect to fetch data, and explain dependency arrays and cleanup.",
+    "Build multi-page apps with React Router, including dynamic routes.",
+    "Style React apps quickly with Tailwind CSS."
+  ],
+  "questions": [
+    {
+      "id": "w09-q01",
+      "objective": 0,
+      "type": "spot-the-bug",
+      "difficulty": "medium",
+      "question": "Clicking Add puts the expense in the array, but the list on screen doesn't update. Why?",
+      "code": [
+        "function addExpense(expense) {",
+        "  expenses.push(expense);",
+        "  setExpenses(expenses);",
+        "}"
+      ],
+      "codeLang": "jsx",
+      "options": [
+        "The function needs to be `async`",
+        "`setExpenses` must be called before `push`",
+        "State can't hold arrays",
+        "`push` changes the same array, so React sees no new value and doesn't re-render; use `setExpenses([...expenses, expense])`"
+      ],
+      "answer": 3,
+      "explanation": "React compares the old and new state. Passing the same array (even with new contents) looks unchanged. Always create a new array or object when updating state."
+    },
+    {
+      "id": "w09-q02",
+      "objective": 0,
+      "type": "predict-the-output",
+      "difficulty": "hard",
+      "question": "`count` starts at 0. After one click on the button, what is `count`?",
+      "code": [
+        "const [count, setCount] = useState(0);",
+        "",
+        "function addThree() {",
+        "  setCount(count + 1);",
+        "  setCount(count + 1);",
+        "  setCount(count + 1);",
+        "}",
+        "",
+        "<button onClick={addThree}>+3</button>"
+      ],
+      "codeLang": "jsx",
+      "options": [
+        "0",
+        "1",
+        "3",
+        "It causes an infinite loop"
+      ],
+      "answer": 1,
+      "explanation": "During this click, `count` is 0 in all three lines, so each asks for 0 + 1. Use the updater form, `setCount((c) => c + 1)`, which always works from the latest value."
+    },
+    {
+      "id": "w09-q03",
+      "objective": 1,
+      "type": "spot-the-bug",
+      "difficulty": "easy",
+      "question": "Users can't type in this input. What's missing?",
+      "code": [
+        "const [name, setName] = useState(\"\");",
+        "",
+        "<input value={name} />"
+      ],
+      "codeLang": "jsx",
+      "options": [
+        "An `onChange` that calls `setName(e.target.value)`",
+        "`type=\"text\"`",
+        "A `defaultValue` instead of `value`, plus `useEffect`",
+        "A `<form>` around the input"
+      ],
+      "answer": 0,
+      "explanation": "A controlled input always shows the state value. Without `onChange` updating state, every keystroke is thrown away and the field stays empty."
+    },
+    {
+      "id": "w09-q04",
+      "objective": 1,
+      "type": "spot-the-bug",
+      "difficulty": "easy",
+      "question": "When the form is submitted, the page reloads and the new expense disappears. What's missing in `handleSubmit`?",
+      "code": [
+        "function handleSubmit(e) {",
+        "  addExpense({ title, amount: Number(amount) });",
+        "}",
+        "",
+        "<form onSubmit={handleSubmit}>...</form>"
+      ],
+      "codeLang": "jsx",
+      "options": [
+        "`e.stopPropagation()`",
+        "`return false` at the end",
+        "`e.preventDefault()` at the start",
+        "`window.location.reload()`"
+      ],
+      "answer": 2,
+      "explanation": "By default, a browser submits a form by loading a new page. `e.preventDefault()` stops that so your React code handles the data. Returning false doesn't work in React."
+    },
+    {
+      "id": "w09-q05",
+      "objective": 2,
+      "type": "scenario",
+      "difficulty": "medium",
+      "question": "`CategoryFilter` and `ExpenseList` are siblings inside `App`. The list must show only the category picked in the filter. Where should the selected category's state live?",
+      "options": [
+        "In `CategoryFilter`, and `ExpenseList` reads it directly",
+        "In `App`, passed down to both as props (with a setter for the filter)",
+        "In both components, kept in sync with `useEffect`",
+        "In a global variable outside React"
+      ],
+      "answer": 1,
+      "explanation": "Siblings can't read each other's state. Lift it to their closest common parent, then pass the value to the list and the setter to the filter."
+    },
+    {
+      "id": "w09-q06",
+      "objective": 3,
+      "type": "spot-the-bug",
+      "difficulty": "medium",
+      "question": "The first search works, but typing a new search term never loads new results. Why?",
+      "code": [
+        "useEffect(() => {",
+        "  fetchShows(query).then(setShows);",
+        "}, []);"
+      ],
+      "codeLang": "jsx",
+      "options": [
+        "The effect needs to return `fetchShows`",
+        "`useEffect` can't call functions that return promises",
+        "`setShows` must be called with `await`",
+        "The dependency array is empty, so the effect runs only once; it should be `[query]`"
+      ],
+      "answer": 3,
+      "explanation": "The dependency array tells React when to run the effect again. With `[query]`, it re-runs whenever `query` changes. `[]` means \"only after the first render\"."
+    },
+    {
+      "id": "w09-q07",
+      "objective": 3,
+      "type": "predict-the-output",
+      "difficulty": "hard",
+      "question": "What happens when this component renders?",
+      "code": [
+        "const [count, setCount] = useState(0);",
+        "",
+        "useEffect(() => {",
+        "  setCount(count + 1);",
+        "});"
+      ],
+      "codeLang": "jsx",
+      "options": [
+        "`count` becomes 1 and stays there",
+        "`count` becomes 2 because of Strict Mode, then stops",
+        "Nothing; effects don't run without a dependency array",
+        "It loops: every render runs the effect, which changes state, which causes another render"
+      ],
+      "answer": 3,
+      "explanation": "With no dependency array, the effect runs after every render. Setting state causes a render, so it never stops (React eventually throws \"Maximum update depth exceeded\")."
+    },
+    {
+      "id": "w09-q08",
+      "objective": 3,
+      "type": "concept",
+      "difficulty": "medium",
+      "question": "An effect starts a `setInterval` that updates a clock every second. Why return a cleanup function that calls `clearInterval`?",
+      "options": [
+        "It runs before the effect re-runs and when the component is removed, so old timers don't keep running",
+        "It makes the interval run faster",
+        "It's required by React for every effect, or the app won't compile",
+        "It saves the timer in localStorage"
+      ],
+      "answer": 0,
+      "explanation": "Without cleanup, each re-run adds another timer, and timers keep running after the component is gone. Cleanup undoes what the effect set up: timers, subscriptions, event listeners."
+    },
+    {
+      "id": "w09-q09",
+      "objective": 4,
+      "type": "concept",
+      "difficulty": "easy",
+      "question": "The route is `<Route path=\"/shows/:id\" element={<ShowDetails />} />`. How does `ShowDetails` get the id from `/shows/169`?",
+      "options": [
+        "`window.location.id`",
+        "`props.id`",
+        "`const { id } = useParams();`",
+        "`useState(\"/shows/:id\")`"
+      ],
+      "answer": 2,
+      "explanation": "`useParams` returns the dynamic parts of the URL. Note that `id` is the string `\"169\"`; convert it with `Number(id)` if you need a number."
+    },
+    {
+      "id": "w09-q10",
+      "objective": 5,
+      "type": "predict-the-output",
+      "difficulty": "medium",
+      "question": "How wide is this card on a 375px phone and on a 1280px laptop?",
+      "code": [
+        "<div className=\"w-full md:w-1/2\">...</div>"
+      ],
+      "codeLang": "jsx",
+      "options": [
+        "Full width on the phone, half width on the laptop",
+        "Half width on both",
+        "Half width on the phone, full width on the laptop",
+        "Full width on both"
+      ],
+      "answer": 0,
+      "explanation": "Tailwind is mobile-first: unprefixed classes apply everywhere, and `md:` classes apply from 768px up. So `w-full` on small screens, `w-1/2` from tablets up."
+    }
+  ]
+}

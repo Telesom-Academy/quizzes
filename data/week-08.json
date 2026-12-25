@@ -1,0 +1,209 @@
+{
+  "week": 8,
+  "title": "React fundamentals",
+  "objectives": [
+    "Explain what React is and why teams use component-based UIs.",
+    "Create a React project with Vite and explain its folder structure.",
+    "Write JSX and build reusable function components.",
+    "Pass data between components with props, including children.",
+    "Render lists with keys, and render content conditionally."
+  ],
+  "questions": [
+    {
+      "id": "w08-q01",
+      "objective": 0,
+      "type": "concept",
+      "difficulty": "easy",
+      "question": "Why do teams build UIs out of components?",
+      "options": [
+        "Each piece of UI is written once and reused, so a change in one place updates it everywhere",
+        "Components make pages load without JavaScript",
+        "Components replace the need for CSS",
+        "Search engines require components"
+      ],
+      "answer": 0,
+      "explanation": "A `ProductCard` written once can render 50 products. Fix a bug or change its design in one file, and every card updates. Components also let several people work on different parts at once."
+    },
+    {
+      "id": "w08-q02",
+      "objective": 1,
+      "type": "concept",
+      "difficulty": "easy",
+      "question": "In a new Vite + React project, which file puts `<App />` into the `<div id=\"root\">` of `index.html`?",
+      "options": [
+        "`src/App.jsx`",
+        "`package.json`",
+        "`vite.config.js`",
+        "`src/main.jsx`"
+      ],
+      "answer": 3,
+      "explanation": "`main.jsx` is the entry point: it calls `createRoot(document.getElementById(\"root\")).render(<App />)`. `App.jsx` is just the top component, and `vite.config.js` configures the build tool."
+    },
+    {
+      "id": "w08-q03",
+      "objective": 2,
+      "type": "spot-the-bug",
+      "difficulty": "easy",
+      "question": "React warns about this JSX. What needs to change?",
+      "code": [
+        "<label class=\"label\" for=\"email\">Email</label>"
+      ],
+      "codeLang": "jsx",
+      "options": [
+        "Use `styleName` and `forName`",
+        "Use `className` and `htmlFor`",
+        "Labels aren't allowed in JSX",
+        "Wrap the text in curly braces: `{Email}`"
+      ],
+      "answer": 1,
+      "explanation": "JSX is JavaScript, where `class` and `for` are reserved words. React uses `className` and `htmlFor` instead."
+    },
+    {
+      "id": "w08-q04",
+      "objective": 2,
+      "type": "spot-the-bug",
+      "difficulty": "medium",
+      "question": "This component won't compile. Why?",
+      "code": [
+        "function Card() {",
+        "  return (",
+        "    <h2>Shaah</h2>",
+        "    <p>Spiced tea, $1</p>",
+        "  );",
+        "}"
+      ],
+      "codeLang": "jsx",
+      "options": [
+        "A component must return one parent element; wrap both in `<>...</>` or a `<div>`",
+        "The `return` needs to be on one line",
+        "`<h2>` isn't allowed inside a component",
+        "The component name must be lowercase"
+      ],
+      "answer": 0,
+      "explanation": "JSX compiles to a single function call, so a component returns one element. A fragment (`<>...</>`) groups siblings without adding an extra element to the page."
+    },
+    {
+      "id": "w08-q05",
+      "objective": 2,
+      "type": "spot-the-bug",
+      "difficulty": "medium",
+      "question": "`<productCard />` renders nothing and the console warns about an unrecognised tag. What's wrong?",
+      "code": [
+        "function productCard() {",
+        "  return <div className=\"card\">Rice</div>;",
+        "}",
+        "",
+        "// in App:",
+        "<productCard />"
+      ],
+      "codeLang": "jsx",
+      "options": [
+        "Components must be exported before use",
+        "`className` should be `class`",
+        "Component names must start with a capital letter; lowercase tags are treated as HTML elements",
+        "Self-closing tags aren't allowed for components"
+      ],
+      "answer": 2,
+      "explanation": "React treats `<productCard>` as an HTML tag like `<div>`. Rename it `ProductCard`, and React calls your function instead."
+    },
+    {
+      "id": "w08-q06",
+      "objective": 3,
+      "type": "predict-the-output",
+      "difficulty": "easy",
+      "question": "What text appears on the page?",
+      "code": [
+        "function Greeting({ name = \"friend\" }) {",
+        "  return <p>Hello, {name}!</p>;",
+        "}",
+        "",
+        "// in App:",
+        "<Greeting />",
+        "<Greeting name=\"Hodan\" />"
+      ],
+      "codeLang": "jsx",
+      "options": [
+        "Hello, ! and Hello, Hodan!",
+        "Hello, friend! and Hello, Hodan!",
+        "Hello, {name}! twice",
+        "Hello, friend! twice"
+      ],
+      "answer": 1,
+      "explanation": "Props arrive as one object, here destructured into `name`. When no `name` prop is passed, the default value is used."
+    },
+    {
+      "id": "w08-q07",
+      "objective": 3,
+      "type": "concept",
+      "difficulty": "medium",
+      "question": "In `<Card><h2>Tea</h2></Card>`, how does `Card` show the `<h2>`?",
+      "options": [
+        "It reads `document.querySelector(\"h2\")`",
+        "It's shown automatically, with no code in `Card`",
+        "It must be passed as `<Card content={<h2>Tea</h2>} />` instead",
+        "It reads `props.children` and renders it, for example `<div className=\"card\">{children}</div>`"
+      ],
+      "answer": 3,
+      "explanation": "Whatever you put between a component's tags arrives as the `children` prop. That's how wrapper components like cards, modals and layouts work."
+    },
+    {
+      "id": "w08-q08",
+      "objective": 4,
+      "type": "concept",
+      "difficulty": "medium",
+      "question": "React warns: \"Each child in a list should have a unique key prop.\" Which key is best for a list of products from your data file?",
+      "options": [
+        "`key={product.name}`, even though two products share a name",
+        "`key={index}` from `map`",
+        "`key={Math.random()}`",
+        "`key={product.id}`"
+      ],
+      "answer": 3,
+      "explanation": "Keys tell React which item is which between renders. A stable, unique id is best. Indexes break when the list is sorted or filtered, random keys change every render, and duplicate names aren't unique."
+    },
+    {
+      "id": "w08-q09",
+      "objective": 4,
+      "type": "predict-the-output",
+      "difficulty": "hard",
+      "question": "The cart is empty, so `count` is `0`. What does this render?",
+      "code": [
+        "<div>",
+        "  {count && <p>{count} items in your cart</p>}",
+        "</div>"
+      ],
+      "codeLang": "jsx",
+      "options": [
+        "A `0` on the page",
+        "Nothing",
+        "`0 items in your cart`",
+        "`false`"
+      ],
+      "answer": 0,
+      "explanation": "`0 && ...` evaluates to `0`, and React renders numbers, so a stray 0 appears. Use `count > 0 && ...` or a ternary."
+    },
+    {
+      "id": "w08-q10",
+      "objective": 4,
+      "type": "spot-the-bug",
+      "difficulty": "medium",
+      "question": "The product grid is empty, though `products` has 12 items. Why?",
+      "code": [
+        "<div className=\"grid\">",
+        "  {products.map((p) => {",
+        "    <ProductCard key={p.id} product={p} />;",
+        "  })}",
+        "</div>"
+      ],
+      "codeLang": "jsx",
+      "options": [
+        "`key` must come after `product`",
+        "`map` can't be used inside JSX",
+        "The arrow function uses curly braces but has no `return`, so `map` returns `undefined` for every item",
+        "`products` needs to be spread: `{...products.map()}`"
+      ],
+      "answer": 2,
+      "explanation": "With `{ }` you need `return <ProductCard ... />`. Or use parentheses, `(p) => (<ProductCard ... />)`, which return automatically."
+    }
+  ]
+}

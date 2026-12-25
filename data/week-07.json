@@ -1,0 +1,221 @@
+{
+  "week": 7,
+  "title": "Modern JavaScript, async JavaScript & APIs",
+  "objectives": [
+    "Use ES6+ features: destructuring, spread and rest, optional chaining, and ES modules.",
+    "Explain synchronous vs asynchronous code and the event loop at a high level.",
+    "Write asynchronous code with callbacks, promises and async/await, with try/catch.",
+    "Explain how APIs work: HTTP methods, status codes, request and response, JSON.",
+    "Fetch data from a public API and render it, with loading and error states."
+  ],
+  "questions": [
+    {
+      "id": "w07-q01",
+      "objective": 0,
+      "type": "predict-the-output",
+      "difficulty": "easy",
+      "question": "What does this log?",
+      "code": [
+        "const user = { name: \"Ayaan\", city: \"Hargeisa\" };",
+        "const { name, phone = \"none\" } = user;",
+        "console.log(name, phone);"
+      ],
+      "codeLang": "js",
+      "options": [
+        "`Ayaan Hargeisa`",
+        "`Ayaan undefined`",
+        "`Ayaan none`",
+        "It throws, because `phone` doesn't exist on `user`"
+      ],
+      "answer": 2,
+      "explanation": "Destructuring pulls properties out by name. `user` has no `phone`, so the default after `=` is used instead of `undefined`."
+    },
+    {
+      "id": "w07-q02",
+      "objective": 0,
+      "type": "predict-the-output",
+      "difficulty": "medium",
+      "question": "What does this log?",
+      "code": [
+        "const a = [1, 2];",
+        "const b = [...a, 3];",
+        "b.push(4);",
+        "console.log(a.length, b.length);"
+      ],
+      "codeLang": "js",
+      "options": [
+        "`2 4`",
+        "`4 4`",
+        "`3 4`",
+        "`2 3`"
+      ],
+      "answer": 0,
+      "explanation": "Spread copies the items into a brand-new array, so `b` is separate from `a`. Pushing to `b` leaves `a` with its 2 items. React relies on this pattern for updating state."
+    },
+    {
+      "id": "w07-q03",
+      "objective": 0,
+      "type": "predict-the-output",
+      "difficulty": "medium",
+      "question": "A show from the TV API has no rating yet. What does this log?",
+      "code": [
+        "const show = { name: \"Ilays\", rating: null };",
+        "console.log(show.rating?.average ?? \"No rating\");"
+      ],
+      "codeLang": "js",
+      "options": [
+        "`null`",
+        "`undefined`",
+        "It throws `TypeError: Cannot read properties of null`",
+        "`No rating`"
+      ],
+      "answer": 3,
+      "explanation": "`?.` stops and returns `undefined` when the value before it is `null` or `undefined`, instead of throwing. `??` then supplies the fallback. Real API data often has missing fields like this."
+    },
+    {
+      "id": "w07-q04",
+      "objective": 1,
+      "type": "predict-the-output",
+      "difficulty": "hard",
+      "question": "In what order are the letters logged?",
+      "code": [
+        "console.log(\"A\");",
+        "setTimeout(() => console.log(\"B\"), 0);",
+        "Promise.resolve().then(() => console.log(\"C\"));",
+        "console.log(\"D\");"
+      ],
+      "codeLang": "js",
+      "options": [
+        "A B C D",
+        "A D C B",
+        "A D B C",
+        "A C D B"
+      ],
+      "answer": 1,
+      "explanation": "Synchronous code runs first (A, D). Then the event loop runs promise callbacks (C) before timer callbacks (B), even when the timer is 0 ms."
+    },
+    {
+      "id": "w07-q05",
+      "objective": 2,
+      "type": "predict-the-output",
+      "difficulty": "medium",
+      "question": "What does this log?",
+      "code": [
+        "async function getTotal() {",
+        "  return 5;",
+        "}",
+        "console.log(getTotal());"
+      ],
+      "codeLang": "js",
+      "options": [
+        "A Promise that resolves to 5",
+        "`5`",
+        "`undefined`",
+        "It throws, because `getTotal` isn't awaited"
+      ],
+      "answer": 0,
+      "explanation": "An `async` function always returns a promise, even when it returns a plain value. To get the 5, `await getTotal()` inside another async function or use `.then()`."
+    },
+    {
+      "id": "w07-q06",
+      "objective": 4,
+      "type": "spot-the-bug",
+      "difficulty": "hard",
+      "question": "When the API returns 404, the error message never shows. Why?",
+      "code": [
+        "try {",
+        "  const res = await fetch(url);",
+        "  const data = await res.json();",
+        "  renderShows(data);",
+        "} catch {",
+        "  showError(\"Something went wrong\");",
+        "}"
+      ],
+      "codeLang": "js",
+      "options": [
+        "`catch` needs a parameter, like `catch (err)`",
+        "`res.json()` should not be awaited",
+        "`fetch` only rejects on network failures; a 404 is a normal response, so check `res.ok` and throw yourself",
+        "`try` doesn't work with `await`"
+      ],
+      "answer": 2,
+      "explanation": "`fetch` resolves for any HTTP response, including 404 and 500. Add `if (!res.ok) throw new Error(`Request failed: ${res.status}`);` before reading the body."
+    },
+    {
+      "id": "w07-q07",
+      "objective": 2,
+      "type": "spot-the-bug",
+      "difficulty": "medium",
+      "question": "This throws `TypeError: res.json is not a function`. What's missing?",
+      "code": [
+        "async function loadShows(query) {",
+        "  const res = fetch(`https://api.tvmaze.com/search/shows?q=${query}`);",
+        "  const data = await res.json();",
+        "  return data;",
+        "}"
+      ],
+      "codeLang": "js",
+      "options": [
+        "The URL needs `http://` instead of `https://`",
+        "`await` before `fetch(...)`, so `res` is the response and not a promise",
+        "`return await data`",
+        "The function should not be `async`"
+      ],
+      "answer": 1,
+      "explanation": "Without `await`, `res` is a pending promise, and promises have no `.json()` method. Await the fetch first, then the body."
+    },
+    {
+      "id": "w07-q08",
+      "objective": 3,
+      "type": "concept",
+      "difficulty": "easy",
+      "question": "Your request to the weather API comes back with status `401`. What's the most likely cause?",
+      "options": [
+        "The API server crashed",
+        "The request worked and returned no data",
+        "The city you searched for doesn't exist",
+        "Your API key is missing or wrong"
+      ],
+      "answer": 3,
+      "explanation": "401 Unauthorized means the server doesn't know who you are: usually a missing or invalid key. 4xx codes mean the request has a problem; 5xx codes mean the server does."
+    },
+    {
+      "id": "w07-q09",
+      "objective": 4,
+      "type": "scenario",
+      "difficulty": "easy",
+      "question": "On a slow connection, users click Search and see a blank screen for three seconds, so they click again and again. What should you add?",
+      "options": [
+        "Nothing; users should wait",
+        "A second `fetch` call to make it faster",
+        "A `setTimeout` of three seconds before showing results",
+        "A loading state that shows \"Loading…\" (and disables the button) while the request is in flight"
+      ],
+      "answer": 3,
+      "explanation": "Every request has three states to show: loading, success and error. A loading indicator tells users the app is working and stops duplicate requests."
+    },
+    {
+      "id": "w07-q10",
+      "objective": 0,
+      "type": "spot-the-bug",
+      "difficulty": "medium",
+      "question": "The browser says `The requested module './api.js' does not provide an export named 'default'`. How do you fix `main.js`?",
+      "code": [
+        "// api.js",
+        "export function searchShows(query) { /* ... */ }",
+        "",
+        "// main.js",
+        "import searchShows from \"./api.js\";"
+      ],
+      "codeLang": "js",
+      "options": [
+        "Change it to `import { searchShows } from \"./api.js\";`",
+        "Change it to `require(\"./api.js\")`",
+        "Remove `.js` from the path",
+        "Rename the file to `api.mjs`"
+      ],
+      "answer": 0,
+      "explanation": "`export function` is a named export, so it's imported with braces and the same name. Only `export default` can be imported without braces."
+    }
+  ]
+}

@@ -1,0 +1,187 @@
+{
+  "week": 13,
+  "title": "Databases with PostgreSQL & Prisma",
+  "objectives": [
+    "Explain relational databases and compare SQL and NoSQL (with MongoDB as the example).",
+    "Write basic SQL queries: SELECT, INSERT, UPDATE, DELETE and JOIN.",
+    "Define models and run migrations with Prisma.",
+    "Model one-to-many and many-to-many relationships.",
+    "Run CRUD operations, filtering, sorting and pagination through Prisma."
+  ],
+  "questions": [
+    {
+      "id": "w13-q01",
+      "objective": 0,
+      "type": "scenario",
+      "difficulty": "medium",
+      "question": "The library has members, books and loans that link a member to a book, and loan records must never point at a book that doesn't exist. Why does a relational database like PostgreSQL fit well?",
+      "options": [
+        "It doesn't need a schema, so you can add any fields at any time",
+        "It stores everything as one big JSON file",
+        "Tables are linked with foreign keys, and the database enforces that the linked rows exist",
+        "It is the only kind of database that works with Node.js"
+      ],
+      "answer": 2,
+      "explanation": "Relational databases are built for connected data with rules. A document database like MongoDB is more flexible about shape, but leaves more of those rules to your code."
+    },
+    {
+      "id": "w13-q02",
+      "objective": 1,
+      "type": "concept",
+      "difficulty": "easy",
+      "question": "Which query returns the titles of all poetry books, sorted A to Z?",
+      "options": [
+        "`SELECT * FROM books ORDER BY poetry;`",
+        "`SELECT title FROM books WHERE genre = 'poetry' ORDER BY title;`",
+        "`GET title FROM books WHERE genre = 'poetry';`",
+        "`SELECT title FROM books SORT BY genre = 'poetry';`"
+      ],
+      "answer": 1,
+      "explanation": "`SELECT` picks the columns, `WHERE` filters the rows, and `ORDER BY` sorts them (ascending by default). Text values go in single quotes."
+    },
+    {
+      "id": "w13-q03",
+      "objective": 1,
+      "type": "concept",
+      "difficulty": "medium",
+      "question": "You need a list of all members and their loans, including members who have never borrowed anything. Which join?",
+      "options": [
+        "No join; just `SELECT * FROM members`",
+        "`members INNER JOIN loans ON loans.member_id = members.id`",
+        "`loans INNER JOIN members ON members.id = loans.member_id`",
+        "`members LEFT JOIN loans ON loans.member_id = members.id`"
+      ],
+      "answer": 3,
+      "explanation": "An `INNER JOIN` keeps only rows that match on both sides, so members with no loans disappear. A `LEFT JOIN` keeps every row from the left table and fills the loan columns with `NULL`."
+    },
+    {
+      "id": "w13-q04",
+      "objective": 1,
+      "type": "spot-the-bug",
+      "difficulty": "easy",
+      "question": "You meant to mark book 12 as out of stock. What did this query actually do?",
+      "code": [
+        "UPDATE books SET copies = 0;"
+      ],
+      "codeLang": "sql",
+      "options": [
+        "Updated only the first book",
+        "Nothing, because the query is incomplete",
+        "Deleted all books",
+        "Set `copies` to 0 for every book, because there's no `WHERE id = 12`"
+      ],
+      "answer": 3,
+      "explanation": "Without `WHERE`, `UPDATE` and `DELETE` affect every row. Write the `WHERE` first, and test it with a `SELECT` before running the change."
+    },
+    {
+      "id": "w13-q05",
+      "objective": 3,
+      "type": "concept",
+      "difficulty": "medium",
+      "question": "A member has many loans; each loan belongs to one member. In the Prisma schema, where does the `memberId` foreign key field go?",
+      "options": [
+        "On `Loan`, with `member Member @relation(fields: [memberId], references: [id])`",
+        "On `Member`, as `loanIds Int[]`",
+        "On both models",
+        "In a separate `MemberLoan` join table"
+      ],
+      "answer": 0,
+      "explanation": "In a one-to-many relationship, the foreign key lives on the \"many\" side. `Member` gets a `loans Loan[]` field, which is a relation, not a column."
+    },
+    {
+      "id": "w13-q06",
+      "objective": 3,
+      "type": "scenario",
+      "difficulty": "medium",
+      "question": "A book can have several authors, and an author can write several books. How is that modelled?",
+      "options": [
+        "A `bookId` column on `Author`",
+        "An `authorId` column on `Book`",
+        "A many-to-many relationship, stored with a join table between books and authors",
+        "A comma-separated string of author names on `Book`"
+      ],
+      "answer": 2,
+      "explanation": "One foreign key can only point at one row, so many-to-many needs a join table with one row per book–author pair. Prisma can create it for you (implicit), or you can define it yourself to add fields."
+    },
+    {
+      "id": "w13-q07",
+      "objective": 2,
+      "type": "concept",
+      "difficulty": "easy",
+      "question": "You added a `dueDate` field to `Loan` in `schema.prisma`. What do you run in development to update the database?",
+      "options": [
+        "`npx prisma migrate dev --name add-loan-due-date`",
+        "`npm install prisma`",
+        "`npx prisma studio`",
+        "Nothing; Prisma changes the database automatically when you save"
+      ],
+      "answer": 0,
+      "explanation": "`migrate dev` creates a migration file with the SQL for your change, applies it, and regenerates the Prisma Client. Commit the migration so teammates and production get the same change."
+    },
+    {
+      "id": "w13-q08",
+      "objective": 4,
+      "type": "predict-the-output",
+      "difficulty": "medium",
+      "question": "There is no book with id 999. What is `book`?",
+      "code": [
+        "const book = await prisma.book.findUnique({",
+        "  where: { id: 999 },",
+        "});"
+      ],
+      "codeLang": "ts",
+      "options": [
+        "It throws an error",
+        "`undefined`",
+        "`{}`",
+        "`null`"
+      ],
+      "answer": 3,
+      "explanation": "`findUnique` returns `null` when nothing matches, so check for it and return a 404. (`findUniqueOrThrow` throws instead.)"
+    },
+    {
+      "id": "w13-q09",
+      "objective": 4,
+      "type": "predict-the-output",
+      "difficulty": "medium",
+      "question": "The API shows 10 books per page. For `GET /books?page=3`, what should `skip` and `take` be?",
+      "code": [
+        "prisma.book.findMany({",
+        "  orderBy: { title: \"asc\" },",
+        "  skip: ???,",
+        "  take: ???,",
+        "});"
+      ],
+      "codeLang": "ts",
+      "options": [
+        "`skip: 30, take: 10`",
+        "`skip: 20, take: 10`",
+        "`skip: 3, take: 10`",
+        "`skip: 10, take: 30`"
+      ],
+      "answer": 1,
+      "explanation": "Page 3 starts after two full pages: skip = (page − 1) × pageSize = 20, then take 10. Always sort when paginating, or rows can shift between pages."
+    },
+    {
+      "id": "w13-q10",
+      "objective": 4,
+      "type": "spot-the-bug",
+      "difficulty": "medium",
+      "question": "The overdue-loans endpoint returns loans with only a `bookId`, but the page needs each book's title. What's the fix?",
+      "code": [
+        "const loans = await prisma.loan.findMany({",
+        "  where: { dueDate: { lt: new Date() }, returnedAt: null },",
+        "});"
+      ],
+      "codeLang": "ts",
+      "options": [
+        "Add `include: { book: true }` to load each loan's book",
+        "Run a second `findMany` for every loan in a loop",
+        "Change `lt` to `gt`",
+        "Add `select: { bookId: true }`"
+      ],
+      "answer": 0,
+      "explanation": "Prisma returns only the model's own fields unless you ask for relations with `include` (or `select`). One query with `include` is much faster than one extra query per loan."
+    }
+  ]
+}

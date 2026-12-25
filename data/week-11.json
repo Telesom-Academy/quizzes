@@ -1,0 +1,173 @@
+{
+  "week": 11,
+  "title": "Node.js, npm, Express & REST",
+  "objectives": [
+    "Explain what Node.js is and how a server handles requests.",
+    "Create a basic HTTP server, then rebuild it with Express.",
+    "Manage packages and scripts with npm, and use environment variables with dotenv.",
+    "Design RESTful endpoints with correct methods, URLs and status codes.",
+    "Test endpoints with Postman or Thunder Client, and run a TypeScript Node project with tsx."
+  ],
+  "questions": [
+    {
+      "id": "w11-q01",
+      "objective": 0,
+      "type": "concept",
+      "difficulty": "easy",
+      "question": "What is Node.js?",
+      "options": [
+        "A JavaScript framework for building user interfaces",
+        "A JavaScript runtime that runs JavaScript outside the browser, for servers and tools",
+        "A database for storing JSON",
+        "A newer version of JavaScript"
+      ],
+      "answer": 1,
+      "explanation": "Node.js takes the V8 engine from Chrome and adds access to files, the network and the operating system. React is the UI library; Express is a framework that runs on Node."
+    },
+    {
+      "id": "w11-q02",
+      "objective": 0,
+      "type": "spot-the-bug",
+      "difficulty": "easy",
+      "question": "`node server.js` crashes with `ReferenceError: document is not defined`. Why?",
+      "code": [
+        "const title = document.querySelector(\"h1\");"
+      ],
+      "codeLang": "js",
+      "options": [
+        "`document` is a browser API; a Node server has no page or DOM",
+        "You need to `npm install document`",
+        "The file must be named `server.mjs`",
+        "`querySelector` only works with ids"
+      ],
+      "answer": 0,
+      "explanation": "Node runs JavaScript, but not in a browser: there is no `window`, `document` or DOM. A server sends data (like JSON) to the browser, which renders it."
+    },
+    {
+      "id": "w11-q03",
+      "objective": 2,
+      "type": "scenario",
+      "difficulty": "easy",
+      "question": "A teammate clones the library API. It has `package.json` but no `node_modules` folder. What should they run first?",
+      "options": [
+        "`npm run build` and then copy `node_modules` from you",
+        "`npm init`",
+        "`npm install`",
+        "`git pull node_modules`"
+      ],
+      "answer": 2,
+      "explanation": "`npm install` reads `package.json` (and `package-lock.json`) and downloads every dependency. `node_modules` is never committed: it's huge, and anyone can recreate it."
+    },
+    {
+      "id": "w11-q04",
+      "objective": 2,
+      "type": "concept",
+      "difficulty": "medium",
+      "question": "You run `npm install -D tsx`. Where does `tsx` go, and why?",
+      "options": [
+        "`dependencies`, because every package goes there",
+        "`devDependencies`, because it's only needed while developing, not to run the app in production",
+        "A global folder, available to every project",
+        "`scripts`, because it runs code"
+      ],
+      "answer": 1,
+      "explanation": "`-D` (`--save-dev`) marks tools like tsx, Vitest and TypeScript as development-only. Packages the running app needs, like Express, go in `dependencies`."
+    },
+    {
+      "id": "w11-q05",
+      "objective": 2,
+      "type": "scenario",
+      "difficulty": "medium",
+      "question": "The API needs a database password. Where should it go?",
+      "options": [
+        "In the README, so teammates know it",
+        "Directly in `server.ts`, so it's easy to find",
+        "In `package.json` under `config`",
+        "In a `.env` file that's listed in `.gitignore`, read in code with `process.env.DATABASE_URL`"
+      ],
+      "answer": 3,
+      "explanation": "Secrets never go in committed files: anything pushed to GitHub can be read, and stays in the history. Commit a `.env.example` with placeholder values so teammates know which variables to set."
+    },
+    {
+      "id": "w11-q06",
+      "objective": 1,
+      "type": "predict-the-output",
+      "difficulty": "medium",
+      "question": "What does `GET /books/42` return?",
+      "code": [
+        "app.get(\"/books/:id\", (req, res) => {",
+        "  res.json({ id: req.params.id, type: typeof req.params.id });",
+        "});"
+      ],
+      "codeLang": "js",
+      "options": [
+        "A 404, because the route expects `/books/:id` literally",
+        "`{\"id\":42,\"type\":\"number\"}`",
+        "`{\"id\":\":id\",\"type\":\"string\"}`",
+        "`{\"id\":\"42\",\"type\":\"string\"}`"
+      ],
+      "answer": 3,
+      "explanation": "Route parameters always arrive as strings, because they come from the URL. Convert with `Number(req.params.id)` before comparing with numeric ids, or `===` will never match."
+    },
+    {
+      "id": "w11-q07",
+      "objective": 1,
+      "type": "concept",
+      "difficulty": "easy",
+      "question": "A client calls `GET /books?genre=poetry`. How does the route read `poetry`?",
+      "options": [
+        "`req.query.genre`",
+        "`req.params.genre`",
+        "`req.body.genre`",
+        "`req.headers.genre`"
+      ],
+      "answer": 0,
+      "explanation": "Everything after `?` is the query string, in `req.query`. `req.params` holds route parameters like `:id`, and `req.body` holds data sent in a POST or PATCH body."
+    },
+    {
+      "id": "w11-q08",
+      "objective": 3,
+      "type": "concept",
+      "difficulty": "easy",
+      "question": "`POST /books` successfully creates a new book. Which status code should the API return?",
+      "options": [
+        "`204 No Content`",
+        "`200 OK`",
+        "`201 Created`",
+        "`302 Found`"
+      ],
+      "answer": 2,
+      "explanation": "201 means a new resource was created; return it in the body too. 200 is for successful reads and updates, and 204 suits a successful DELETE with nothing to return."
+    },
+    {
+      "id": "w11-q09",
+      "objective": 3,
+      "type": "concept",
+      "difficulty": "easy",
+      "question": "Which endpoint follows REST conventions for deleting book 7?",
+      "options": [
+        "`DELETE /books/7`",
+        "`GET /deleteBook?id=7`",
+        "`POST /books/7/delete`",
+        "`DELETE /books?id=all`"
+      ],
+      "answer": 0,
+      "explanation": "In REST, the URL names the resource (`/books/7`) and the HTTP method says what to do with it. Verbs don't go in the URL, and a GET must never change data."
+    },
+    {
+      "id": "w11-q10",
+      "objective": 3,
+      "type": "scenario",
+      "difficulty": "medium",
+      "question": "A librarian wants to change only the number of copies of book 7. The client sends `{ \"copies\": 5 }`. Which request fits?",
+      "options": [
+        "`GET /books/7?copies=5`",
+        "`PUT /books/7`, which updates only the fields sent",
+        "`POST /books`",
+        "`PATCH /books/7`, which updates only the fields sent"
+      ],
+      "answer": 3,
+      "explanation": "PATCH means a partial update. PUT means \"replace the whole resource with this\", so a PUT with only `copies` would be expected to wipe the title and author."
+    }
+  ]
+}

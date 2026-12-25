@@ -1,0 +1,170 @@
+{
+  "week": 14,
+  "title": "Authentication, authorisation & security",
+  "objectives": [
+    "Explain authentication vs authorisation, and sessions vs tokens.",
+    "Hash passwords with bcrypt and build sign-up and log-in.",
+    "Issue and verify JWTs and store them safely in httpOnly cookies.",
+    "Protect routes and restrict actions by user role.",
+    "Apply security basics: input sanitisation, rate limiting, helmet, CORS and secret management."
+  ],
+  "questions": [
+    {
+      "id": "w14-q01",
+      "objective": 0,
+      "type": "scenario",
+      "difficulty": "medium",
+      "question": "A logged-in member tries to delete a book, which only librarians may do. Which status code fits?",
+      "options": [
+        "`401 Unauthorized`",
+        "`403 Forbidden`",
+        "`404 Not Found`",
+        "`400 Bad Request`"
+      ],
+      "answer": 1,
+      "explanation": "401 means \"we don't know who you are\" (not logged in: an authentication problem). 403 means \"we know who you are, and you're not allowed\" (an authorisation problem)."
+    },
+    {
+      "id": "w14-q02",
+      "objective": 1,
+      "type": "concept",
+      "difficulty": "medium",
+      "question": "Why hash passwords with bcrypt instead of storing them encrypted or with a fast hash like SHA-256?",
+      "options": [
+        "SHA-256 doesn't work in Node.js",
+        "bcrypt hashes are shorter, so they save space",
+        "Encrypted passwords can't be checked at log-in",
+        "bcrypt is one-way, adds a salt and is deliberately slow, so stolen hashes are very expensive to crack"
+      ],
+      "answer": 3,
+      "explanation": "Encryption can be reversed by anyone who gets the key. Fast hashes can be guessed billions of times a second. bcrypt's salt also means two users with the same password get different hashes."
+    },
+    {
+      "id": "w14-q03",
+      "objective": 1,
+      "type": "concept",
+      "difficulty": "easy",
+      "question": "At log-in, how do you check the password a member typed?",
+      "options": [
+        "Decrypt `user.passwordHash` and compare the text",
+        "`password === user.passwordHash`",
+        "`await bcrypt.hash(password, 10) === user.passwordHash`",
+        "`await bcrypt.compare(password, user.passwordHash)`"
+      ],
+      "answer": 3,
+      "explanation": "Hashing the same password twice gives different results because of the random salt, so you can't compare hashes yourself. `compare` reads the salt from the stored hash and checks properly."
+    },
+    {
+      "id": "w14-q04",
+      "objective": 2,
+      "type": "concept",
+      "difficulty": "hard",
+      "question": "A JWT's payload contains `{ \"userId\": 7, \"role\": \"member\" }`. Can someone holding the token read it?",
+      "options": [
+        "Yes: the payload is only Base64URL-encoded, not encrypted, so never put secrets in it",
+        "No: JWTs are encrypted with your secret",
+        "Only if they also have the server's `JWT_SECRET`",
+        "Only in the browser's DevTools"
+      ],
+      "answer": 0,
+      "explanation": "Paste any JWT into jwt.io and you'll see its payload. The signature doesn't hide anything; it proves the token hasn't been changed."
+    },
+    {
+      "id": "w14-q05",
+      "objective": 2,
+      "type": "scenario",
+      "difficulty": "medium",
+      "question": "A member edits their token's payload to say `\"role\": \"librarian\"`. What stops this from working?",
+      "options": [
+        "The browser blocks edits to cookies",
+        "Nothing; the server trusts the payload",
+        "The server verifies the signature with its secret; the changed payload no longer matches, so `jwt.verify` throws",
+        "The token expires immediately when edited"
+      ],
+      "answer": 2,
+      "explanation": "The signature is computed from the header, payload and the server's secret. Without the secret, nobody can produce a valid signature for a changed payload. Always use `jwt.verify`, never just decode."
+    },
+    {
+      "id": "w14-q06",
+      "objective": 2,
+      "type": "concept",
+      "difficulty": "medium",
+      "question": "Why store the JWT in an `httpOnly` cookie rather than in `localStorage`?",
+      "options": [
+        "JavaScript can't read httpOnly cookies, so a cross-site scripting (XSS) attack can't steal the token",
+        "httpOnly cookies never expire",
+        "localStorage is deleted every time the page reloads",
+        "httpOnly cookies make requests faster"
+      ],
+      "answer": 0,
+      "explanation": "Any script running on your page can read localStorage, including an injected one. An httpOnly cookie is sent with requests automatically but is invisible to JavaScript. Add `secure` and `sameSite` too."
+    },
+    {
+      "id": "w14-q07",
+      "objective": 4,
+      "type": "scenario",
+      "difficulty": "hard",
+      "question": "The React app on `localhost:5173` logs in to the API on `localhost:3000`. Log-in works, but the next request is treated as logged out because the cookie isn't sent. What's needed?",
+      "options": [
+        "Run both apps on port 3000",
+        "`cors({ origin: \"*\" })` on the API",
+        "Store the token in localStorage instead",
+        "`credentials: \"include\"` in the frontend `fetch`, and `cors({ origin: \"http://localhost:5173\", credentials: true })` on the API"
+      ],
+      "answer": 3,
+      "explanation": "Different ports are different origins, so browsers don't send cookies unless both sides opt in. `origin: \"*\"` doesn't work with credentials: the API must name the allowed origin."
+    },
+    {
+      "id": "w14-q08",
+      "objective": 3,
+      "type": "spot-the-bug",
+      "difficulty": "medium",
+      "question": "The React app hides the Delete button from members. The API route is below. What's the security problem?",
+      "code": [
+        "router.delete(\"/books/:id\", requireAuth, async (req, res) => {",
+        "  await bookService.remove(Number(req.params.id));",
+        "  res.status(204).end();",
+        "});"
+      ],
+      "codeLang": "ts",
+      "options": [
+        "`204` should be `200`",
+        "Any logged-in member can call DELETE from Postman; the API itself must check the role (e.g. `requireRole(\"librarian\")`)",
+        "`requireAuth` should come after the handler",
+        "There's no problem, because the button is hidden"
+      ],
+      "answer": 1,
+      "explanation": "Hiding a button is a convenience, not security: anyone can send requests directly. Every permission rule must be enforced on the server."
+    },
+    {
+      "id": "w14-q09",
+      "objective": 4,
+      "type": "concept",
+      "difficulty": "easy",
+      "question": "Why add rate limiting to `POST /auth/login`?",
+      "options": [
+        "To slow down attackers trying thousands of passwords",
+        "To make log-in faster for real users",
+        "To stop users from logging in on two devices",
+        "To reduce the size of the JWT"
+      ],
+      "answer": 0,
+      "explanation": "A limit such as 5 attempts per minute per IP barely affects real users but makes guessing passwords impractical. `express-rate-limit` adds it in a few lines."
+    },
+    {
+      "id": "w14-q10",
+      "objective": 4,
+      "type": "scenario",
+      "difficulty": "hard",
+      "question": "You notice `JWT_SECRET` was hard-coded in `auth.ts` and pushed to GitHub last week. What should you do?",
+      "options": [
+        "Make the repository private; that's enough",
+        "Delete the line in a new commit; that removes it",
+        "Move it to an environment variable and replace it with a new secret, because the old one is still in the Git history",
+        "Nothing, as long as nobody has used it yet"
+      ],
+      "answer": 2,
+      "explanation": "Once pushed, a secret must be treated as leaked: it stays in the history, and bots scan GitHub for keys. Rotate it (which logs everyone out) and keep secrets only in `.env` or the host's settings."
+    }
+  ]
+}

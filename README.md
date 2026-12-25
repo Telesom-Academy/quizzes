@@ -4,6 +4,8 @@ Self-check quizzes for the Telesom Academy Full-Stack Bootcamp: one per week, 10
 
 **Take a quiz:** https://telesom-academy.github.io/quizzes/
 
+Quizzes follow the curriculum: one in Session 3 of each teaching week. Project weeks (6, 10, 15, 17) and weeks 18–20 have demos instead.
+
 Nothing is graded. Students take the quiz at the end of the week, read the explanation for every question, and bring what they got wrong to Session 3. The instructor can ask for scores by show of hands to see which topics need another pass.
 
 | Week | Topic | Website | Markdown |
@@ -13,6 +15,14 @@ Nothing is graded. Students take the quiz at the end of the week, read the expla
 | 3 | CSS, Flexbox, Grid & responsive design | [Take it](https://telesom-academy.github.io/quizzes/quiz.html?week=3) | [week-03.md](markdown/week-03.md) |
 | 4 | JavaScript fundamentals I | [Take it](https://telesom-academy.github.io/quizzes/quiz.html?week=4) | [week-04.md](markdown/week-04.md) |
 | 5 | JavaScript fundamentals II | [Take it](https://telesom-academy.github.io/quizzes/quiz.html?week=5) | [week-05.md](markdown/week-05.md) |
+| 7 | Modern JavaScript, async JavaScript & APIs | [Take it](https://telesom-academy.github.io/quizzes/quiz.html?week=7) | [week-07.md](markdown/week-07.md) |
+| 8 | React fundamentals | [Take it](https://telesom-academy.github.io/quizzes/quiz.html?week=8) | [week-08.md](markdown/week-08.md) |
+| 9 | State, forms, effects & routing | [Take it](https://telesom-academy.github.io/quizzes/quiz.html?week=9) | [week-09.md](markdown/week-09.md) |
+| 11 | Node.js, npm, Express & REST | [Take it](https://telesom-academy.github.io/quizzes/quiz.html?week=11) | [week-11.md](markdown/week-11.md) |
+| 12 | Middleware, MVC, validation & error handling | [Take it](https://telesom-academy.github.io/quizzes/quiz.html?week=12) | [week-12.md](markdown/week-12.md) |
+| 13 | Databases with PostgreSQL & Prisma | [Take it](https://telesom-academy.github.io/quizzes/quiz.html?week=13) | [week-13.md](markdown/week-13.md) |
+| 14 | Authentication, authorisation & security | [Take it](https://telesom-academy.github.io/quizzes/quiz.html?week=14) | [week-14.md](markdown/week-14.md) |
+| 16 | Building with Claude and Claude Code | [Take it](https://telesom-academy.github.io/quizzes/quiz.html?week=16) | [week-16.md](markdown/week-16.md) |
 
 ## How it's built
 

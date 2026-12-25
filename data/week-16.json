@@ -1,0 +1,170 @@
+{
+  "week": 16,
+  "title": "Building with Claude and Claude Code",
+  "objectives": [
+    "Explain how large language models work at a high level, including tokens, context windows and why models make mistakes.",
+    "Write effective prompts: clear goals, context, examples, constraints and a requested output format.",
+    "Use Claude to plan features, explain unfamiliar code, debug errors and write tests.",
+    "Use Claude Code in the terminal to read a codebase, make multi-file changes and run commands, guided by a CLAUDE.md file.",
+    "Review AI-written code for bugs, security issues and maintainability before committing it.",
+    "Discuss responsible use: privacy, licensing, over-reliance and what employers expect."
+  ],
+  "questions": [
+    {
+      "id": "w16-q01",
+      "objective": 0,
+      "type": "concept",
+      "difficulty": "medium",
+      "question": "What is a model's context window?",
+      "options": [
+        "The window in the app where you type",
+        "The time limit for a single answer",
+        "The list of websites the model was trained on",
+        "The amount of text (measured in tokens) the model can consider at once: your messages, files and its own replies"
+      ],
+      "answer": 3,
+      "explanation": "Everything in the conversation uses up the context window. In a very long session, starting fresh with a short summary of what matters often gives better results."
+    },
+    {
+      "id": "w16-q02",
+      "objective": 0,
+      "type": "scenario",
+      "difficulty": "medium",
+      "question": "Claude confidently suggests a library function that turns out not to exist. Why does this happen, and what should you do?",
+      "options": [
+        "Ask the same question again until it agrees with itself",
+        "The function was removed yesterday, so it's not Claude's fault",
+        "It only happens with free accounts",
+        "The model generates likely-looking text and can be wrong while sounding sure; check the docs and run the code"
+      ],
+      "answer": 3,
+      "explanation": "Language models predict plausible text; they don't look things up unless given a tool to do so. Confidence is not evidence. The fix is verification: docs, types, tests and running the code."
+    },
+    {
+      "id": "w16-q03",
+      "objective": 1,
+      "type": "concept",
+      "difficulty": "easy",
+      "question": "Which prompt is most likely to get a useful fix?",
+      "options": [
+        "\"My Express `POST /loans` returns 500 when the book has no copies left. Expected: 409 with `{ error: 'No copies' }`. Here's the controller and service code, and the error log. Don't change the database schema.\"",
+        "\"fix my code\"",
+        "\"Why doesn't my API work? It's broken.\"",
+        "\"Write a perfect library API with no bugs.\""
+      ],
+      "answer": 0,
+      "explanation": "Good prompts give the goal, the context (code and error), the expected result and the constraints. Claude can't see your screen; whatever you leave out, it has to guess."
+    },
+    {
+      "id": "w16-q04",
+      "objective": 2,
+      "type": "scenario",
+      "difficulty": "easy",
+      "question": "You ask Claude to help debug a crash. What should you include?",
+      "options": [
+        "A screenshot of your whole desktop",
+        "Just the last line of the error",
+        "The full error message and stack trace, the code involved, and what you expected vs what happened",
+        "Your `.env` file, so it has all the settings"
+      ],
+      "answer": 2,
+      "explanation": "The stack trace shows where it broke, the code shows why, and expected vs actual shows what \"fixed\" means. Never paste secrets: describe them as placeholders instead."
+    },
+    {
+      "id": "w16-q05",
+      "objective": 3,
+      "type": "concept",
+      "difficulty": "easy",
+      "question": "What is a `CLAUDE.md` file for?",
+      "options": [
+        "Project instructions Claude Code reads at the start: how to run and test the app, conventions, and things to avoid",
+        "A log of every prompt you've sent",
+        "A licence file required to use Claude",
+        "The file where Claude Code saves its answers"
+      ],
+      "answer": 0,
+      "explanation": "Think of it as onboarding notes for a new teammate: commands like `npm test`, the folder structure, code style, and rules such as \"never edit migrations by hand\". Keep it short and up to date."
+    },
+    {
+      "id": "w16-q06",
+      "objective": 3,
+      "type": "concept",
+      "difficulty": "medium",
+      "question": "Why ask Claude Code for a plan before letting it change files?",
+      "options": [
+        "It uses fewer files",
+        "Claude Code can't edit files without a plan",
+        "Plans make the code run faster",
+        "You can catch a wrong approach before files change, when it's cheap to fix"
+      ],
+      "answer": 3,
+      "explanation": "Reviewing a five-line plan is faster than untangling a 20-file diff built on a misunderstanding. Correct the plan, then let it build, then review the diff."
+    },
+    {
+      "id": "w16-q07",
+      "objective": 4,
+      "type": "spot-the-bug",
+      "difficulty": "hard",
+      "question": "Claude wrote this search endpoint. What's the serious problem?",
+      "code": [
+        "const rows = await prisma.$queryRawUnsafe(",
+        "  `SELECT * FROM \"Book\" WHERE title = '${req.query.title}'`",
+        ");"
+      ],
+      "codeLang": "ts",
+      "options": [
+        "`SELECT *` is slower than naming columns",
+        "SQL injection: user input goes straight into the SQL; use `prisma.book.findMany({ where: { title } })` or a parameterised query",
+        "Prisma can't run raw SQL",
+        "Table names can't be in double quotes"
+      ],
+      "answer": 1,
+      "explanation": "A title like `' OR '1'='1` changes the meaning of the query, and worse inputs can delete data. AI-written code needs the same security review as anyone else's."
+    },
+    {
+      "id": "w16-q08",
+      "objective": 4,
+      "type": "scenario",
+      "difficulty": "hard",
+      "question": "You ask Claude to write tests for your loan service. All 12 tests pass on the first run, but one checks that an overdue fine of `-5` is correct. What does that tell you?",
+      "options": [
+        "The tests were written to match what the code does now, including its bug; check that each test describes the intended behaviour",
+        "Everything is fine, because all tests pass",
+        "Negative fines are normal",
+        "Tests written by AI can't fail"
+      ],
+      "answer": 0,
+      "explanation": "Tests generated from existing code can lock in its bugs. Decide what correct behaviour is first, from the requirements, and read every assertion before trusting a green test run."
+    },
+    {
+      "id": "w16-q09",
+      "objective": 5,
+      "type": "scenario",
+      "difficulty": "medium",
+      "question": "You're debugging an issue with real customer records. What should you do before pasting data into an AI tool?",
+      "options": [
+        "Paste it, but only in the evening",
+        "Nothing; AI tools forget everything immediately",
+        "Remove or replace personal data and secrets, and follow your employer's rules on which tools are allowed",
+        "Paste only the passwords, since they're hashed"
+      ],
+      "answer": 2,
+      "explanation": "Customer data and keys belong to your employer and their customers. Use made-up sample data where possible, and check which AI tools your company has approved."
+    },
+    {
+      "id": "w16-q10",
+      "objective": 5,
+      "type": "scenario",
+      "difficulty": "easy",
+      "question": "In Build mode, which of these follows the course's AI policy?",
+      "options": [
+        "Shipping a feature Claude wrote that you don't understand, because the tests pass",
+        "Using Claude Code to build a feature, then reading the diff, testing it and being able to explain every change in review",
+        "Committing the API key so Claude Code can find it",
+        "Skipping the AI log because Build mode allows full use"
+      ],
+      "answer": 1,
+      "explanation": "Build mode allows full use of Claude, but you're responsible for every line. Employers expect the same: AI speeds you up, and you still own the result."
+    }
+  ]
+}
