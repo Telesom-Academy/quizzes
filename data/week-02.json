@@ -1,0 +1,172 @@
+{
+  "week": 2,
+  "title": "How the web works, HTML & accessibility",
+  "objectives": [
+    "Explain how a browser requests and renders a page (DNS, HTTP, client and server).",
+    "Describe the role of HTML, CSS and JavaScript.",
+    "Structure pages with semantic HTML: headings, lists, links, images, tables and forms.",
+    "Apply basic accessibility: alt text, labels, heading order and keyboard navigation.",
+    "Use browser DevTools to inspect elements and network requests."
+  ],
+  "questions": [
+    {
+      "id": "w02-q01",
+      "objective": 0,
+      "type": "concept",
+      "difficulty": "easy",
+      "question": "You type `hiilcafe.com` into the browser. What has to happen before the browser can send its HTTP request?",
+      "options": [
+        "The server sends the HTML to the browser",
+        "The browser runs the page's JavaScript",
+        "A DNS lookup turns the domain name into an IP address",
+        "The browser downloads the CSS file"
+      ],
+      "answer": 2,
+      "explanation": "Computers find each other by IP address. DNS translates the domain name into an IP address first; only then can the browser connect to the server and request the page."
+    },
+    {
+      "id": "w02-q02",
+      "objective": 0,
+      "type": "concept",
+      "difficulty": "easy",
+      "question": "In the Network panel, the request for `menu.html` shows status `404`. What does that mean?",
+      "options": [
+        "The server could not find the requested file",
+        "The server crashed while building the page",
+        "The page loaded successfully",
+        "The user is not logged in"
+      ],
+      "answer": 0,
+      "explanation": "404 means Not Found: the server is working but has nothing at that path. Often the file name or link is misspelled. A server error would be 500, and a successful load is 200."
+    },
+    {
+      "id": "w02-q03",
+      "objective": 1,
+      "type": "concept",
+      "difficulty": "easy",
+      "question": "The café wants a button that shows a \"Thank you!\" message when clicked. Which part of the page is responsible for that behaviour?",
+      "options": [
+        "HTML",
+        "CSS",
+        "The web server",
+        "JavaScript"
+      ],
+      "answer": 3,
+      "explanation": "HTML gives the page its structure and content, CSS controls how it looks, and JavaScript adds behaviour, like reacting to a click."
+    },
+    {
+      "id": "w02-q04",
+      "objective": 2,
+      "type": "concept",
+      "difficulty": "easy",
+      "question": "Which element should wrap the site's main menu links (Home, Menu, Contact)?",
+      "options": [
+        "`<div class=\"menu\">`",
+        "`<nav>`",
+        "`<section>`",
+        "`<header>` with no other wrapper"
+      ],
+      "answer": 1,
+      "explanation": "`<nav>` tells browsers and screen readers that these are the main navigation links, so users can jump straight to them. A `<div>` carries no meaning."
+    },
+    {
+      "id": "w02-q05",
+      "objective": 3,
+      "type": "spot-the-bug",
+      "difficulty": "easy",
+      "question": "Lighthouse flags this image as an accessibility problem. What's wrong?",
+      "code": [
+        "<img src=\"images/sambusa.jpg\">"
+      ],
+      "codeLang": "html",
+      "options": [
+        "It has no `alt` text, so screen-reader users don't know what it shows",
+        "It needs a `width` attribute",
+        "The `src` path must start with `/`",
+        "`<img>` must have a closing `</img>` tag"
+      ],
+      "answer": 0,
+      "explanation": "Screen readers read the `alt` text aloud. Add something like `alt=\"Plate of sambusa\"`. For a purely decorative image, use an empty `alt=\"\"` so it is skipped."
+    },
+    {
+      "id": "w02-q06",
+      "objective": 3,
+      "type": "spot-the-bug",
+      "difficulty": "medium",
+      "question": "A screen reader announces this field only as \"edit text\". How do you fix it?",
+      "code": [
+        "<p>Email</p>",
+        "<input type=\"email\" id=\"email\">"
+      ],
+      "codeLang": "html",
+      "options": [
+        "Change `type=\"email\"` to `type=\"text\"`",
+        "Add `placeholder=\"Email\"` and remove the `<p>`",
+        "Change the `<p>` to `<label for=\"email\">Email</label>`",
+        "Wrap both elements in a `<div>`"
+      ],
+      "answer": 2,
+      "explanation": "A `<label>` whose `for` matches the input's `id` is linked to the field: screen readers announce it, and clicking the label focuses the input. A placeholder disappears when you type and is not a reliable label."
+    },
+    {
+      "id": "w02-q07",
+      "objective": 3,
+      "type": "concept",
+      "difficulty": "medium",
+      "question": "A page has one `<h1>` for the café name, then jumps straight to `<h4>` for each menu section. Why is that a problem?",
+      "options": [
+        "`<h4>` text is too small to read",
+        "Skipping levels breaks the page outline that screen-reader users navigate by",
+        "Browsers only allow `<h1>` to `<h3>`",
+        "It is not a problem, as long as it looks right"
+      ],
+      "answer": 1,
+      "explanation": "Headings form an outline, and screen-reader users often jump between them. Go down one level at a time (`h1` → `h2` → `h3`). Change the size with CSS, not by picking a different heading level."
+    },
+    {
+      "id": "w02-q08",
+      "objective": 3,
+      "type": "scenario",
+      "difficulty": "medium",
+      "question": "The Order button is `<div class=\"btn\" onclick=\"order()\">Order</div>`. A user who navigates with the keyboard can't reach it with Tab. What's the best fix?",
+      "options": [
+        "Add `cursor: pointer` in CSS",
+        "Add a `title` attribute to the div",
+        "Make the text bold so it stands out",
+        "Use `<button type=\"button\" onclick=\"order()\">Order</button>` instead"
+      ],
+      "answer": 3,
+      "explanation": "A `<div>` is not focusable and doesn't respond to Enter or Space. A real `<button>` gets keyboard focus and activation for free, and screen readers announce it as a button."
+    },
+    {
+      "id": "w02-q09",
+      "objective": 4,
+      "type": "concept",
+      "difficulty": "easy",
+      "question": "The logo doesn't appear on the page. Which DevTools panel shows whether the image file failed to download?",
+      "options": [
+        "Elements",
+        "Application",
+        "Sources",
+        "Network"
+      ],
+      "answer": 3,
+      "explanation": "The Network panel lists every file the page requested with its status code, so a failed image shows up there, often in red with a 404. Elements shows the HTML, not whether downloads succeeded."
+    },
+    {
+      "id": "w02-q10",
+      "objective": 2,
+      "type": "scenario",
+      "difficulty": "medium",
+      "question": "The Contact page needs to show opening hours for each day of the week. Which markup fits best?",
+      "options": [
+        "A `<table>` with `<th>` headings for Day and Hours",
+        "Seven `<h2>` elements, one per day",
+        "A `<div>` per day, positioned with CSS",
+        "One long `<p>` with line breaks (`<br>`)"
+      ],
+      "answer": 0,
+      "explanation": "Opening hours are tabular data: rows (days) and columns (day, hours). A `<table>` with `<th>` headers lets screen readers announce which column each value belongs to. Tables are for data like this, not for page layout."
+    }
+  ]
+}

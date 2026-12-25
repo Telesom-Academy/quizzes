@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Quiz · Telesom Academy Full-Stack Bootcamp</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="wrap">
+      <nav class="back"><a href="./">← All weeks</a></nav>
+
+      <header class="top">
+        <p class="eyebrow" id="eyebrow">Loading…</p>
+        <h1 id="title"></h1>
+      </header>
+
+      <div class="progress" aria-hidden="true"><div class="bar" id="bar"></div></div>
+
+      <section id="question" class="card" hidden>
+        <p class="tags"><span id="count"></span><span id="type"></span><span id="level"></span></p>
+        <h2 id="prompt"></h2>
+        <pre id="code" hidden><code></code></pre>
+        <div class="options" id="options" role="group" aria-label="Answer options"></div>
+        <div class="feedback" id="feedback" aria-live="polite" hidden>
+          <p class="verdict" id="verdict"></p>
+          <p id="explanation"></p>
+          <button class="primary" id="next" type="button">Next</button>
+        </div>
+      </section>
+
+      <section id="result" class="card" hidden>
+        <h2 id="score"></h2>
+        <p id="summary"></p>
+        <div id="review"></div>
+        <div class="actions">
+          <button class="primary" id="again" type="button">Try again</button>
+          <a class="secondary" href="./">All weeks</a>
+        </div>
+      </section>
+
+      <p class="error" id="error" hidden></p>
+      <p class="hint">Tip: press 1–4 to answer and Enter for the next question.</p>
+    </main>
+    <script src="app.js"></script>
+    <script>renderQuiz();</script>
+  </body>
+</html>

@@ -1,0 +1,224 @@
+{
+  "week": 4,
+  "title": "JavaScript fundamentals I",
+  "objectives": [
+    "Link a JavaScript file and use the browser console to run and debug code.",
+    "Declare variables with let and const and use the main data types.",
+    "Use operators, template literals and type conversion.",
+    "Control program flow with if/else, switch and logical operators.",
+    "Break a word problem into steps (pseudocode) before writing code."
+  ],
+  "questions": [
+    {
+      "id": "w04-q01",
+      "objective": 1,
+      "type": "predict-the-output",
+      "difficulty": "easy",
+      "question": "What happens when this code runs?",
+      "code": [
+        "const total = 10;",
+        "total = 20;",
+        "console.log(total);"
+      ],
+      "codeLang": "js",
+      "options": [
+        "It logs `20`",
+        "It logs `10`",
+        "It throws `TypeError: Assignment to constant variable.`",
+        "It logs `undefined`"
+      ],
+      "answer": 2,
+      "explanation": "A `const` variable can't be reassigned. Use `let` for values that change, like a running total, and `const` for everything else."
+    },
+    {
+      "id": "w04-q02",
+      "objective": 2,
+      "type": "predict-the-output",
+      "difficulty": "medium",
+      "question": "What do these two lines log?",
+      "code": [
+        "console.log(\"5\" + 3);",
+        "console.log(\"5\" - 3);"
+      ],
+      "codeLang": "js",
+      "options": [
+        "`53` then `2`",
+        "`8` then `2`",
+        "`53` then `NaN`",
+        "`8` then `\"2\"`"
+      ],
+      "answer": 0,
+      "explanation": "With a string, `+` joins text, so `\"5\" + 3` is `\"53\"`. `-` only works on numbers, so JavaScript converts `\"5\"` to 5 and gives `2`. This is why values from inputs should be converted with `Number()` before maths."
+    },
+    {
+      "id": "w04-q03",
+      "objective": 2,
+      "type": "predict-the-output",
+      "difficulty": "easy",
+      "question": "What does this log?",
+      "code": [
+        "const name = \"Amina\";",
+        "const minutes = 120;",
+        "console.log(`${name} talked for ${minutes / 60} hours`);"
+      ],
+      "codeLang": "js",
+      "options": [
+        "`${name} talked for ${minutes / 60} hours`",
+        "`Amina talked for 120 / 60 hours`",
+        "`name talked for 2 hours`",
+        "`Amina talked for 2 hours`"
+      ],
+      "answer": 3,
+      "explanation": "Inside backticks, `${...}` runs the expression and inserts the result. `minutes / 60` is calculated first, giving 2."
+    },
+    {
+      "id": "w04-q04",
+      "objective": 2,
+      "type": "predict-the-output",
+      "difficulty": "medium",
+      "question": "What does this log?",
+      "code": [
+        "console.log(0 == \"0\", 0 === \"0\");"
+      ],
+      "codeLang": "js",
+      "options": [
+        "`true true`",
+        "`true false`",
+        "`false true`",
+        "`false false`"
+      ],
+      "answer": 1,
+      "explanation": "`==` converts types before comparing, so the string `\"0\"` becomes the number 0. `===` also compares types, and a number is not a string. Use `===` by default to avoid surprises."
+    },
+    {
+      "id": "w04-q05",
+      "objective": 2,
+      "type": "concept",
+      "difficulty": "medium",
+      "question": "A form field gives you the string `\"12GB\"`. Which expression returns the number `12`?",
+      "options": [
+        "`parseInt(\"12GB\")`",
+        "`Number(\"12GB\")`",
+        "`\"12GB\" * 1`",
+        "`String(\"12GB\")`"
+      ],
+      "answer": 0,
+      "explanation": "`parseInt` reads digits from the start and stops at the first non-digit, giving 12. `Number(\"12GB\")` and `\"12GB\" * 1` both give `NaN` because the whole string isn't a valid number."
+    },
+    {
+      "id": "w04-q06",
+      "objective": 3,
+      "type": "predict-the-output",
+      "difficulty": "easy",
+      "question": "What does this log?",
+      "code": [
+        "const minutes = 300;",
+        "let plan;",
+        "",
+        "if (minutes > 500) {",
+        "  plan = \"Gold\";",
+        "} else if (minutes > 200) {",
+        "  plan = \"Silver\";",
+        "} else {",
+        "  plan = \"Basic\";",
+        "}",
+        "console.log(plan);"
+      ],
+      "codeLang": "js",
+      "options": [
+        "`Gold`",
+        "`Basic`",
+        "`Silver`",
+        "`Silver` and `Basic`"
+      ],
+      "answer": 2,
+      "explanation": "Conditions are checked top to bottom and only the first true branch runs. 300 is not above 500, but it is above 200, so `plan` is `\"Silver\"` and the `else` is skipped."
+    },
+    {
+      "id": "w04-q07",
+      "objective": 3,
+      "type": "spot-the-bug",
+      "difficulty": "medium",
+      "question": "On Saturdays this logs both rates. Why?",
+      "code": [
+        "const day = \"sat\";",
+        "",
+        "switch (day) {",
+        "  case \"sat\":",
+        "    console.log(\"Weekend rate\");",
+        "  case \"mon\":",
+        "    console.log(\"Weekday rate\");",
+        "}"
+      ],
+      "codeLang": "js",
+      "options": [
+        "Strings can't be used in `switch`",
+        "Each `case` needs a `break`, or execution falls through to the next one",
+        "The `switch` needs a `default` case",
+        "`day` should be declared with `let`"
+      ],
+      "answer": 1,
+      "explanation": "Once a `case` matches, `switch` keeps running every line below it until it hits `break` (or the end). Add `break;` after each case's code."
+    },
+    {
+      "id": "w04-q08",
+      "objective": 3,
+      "type": "predict-the-output",
+      "difficulty": "medium",
+      "question": "The customer left the name field empty. What does this log?",
+      "code": [
+        "const input = \"\";",
+        "const name = input || \"Guest\";",
+        "console.log(`Hello, ${name}`);"
+      ],
+      "codeLang": "js",
+      "options": [
+        "`Hello, `",
+        "`Hello, undefined`",
+        "`Hello, false`",
+        "`Hello, Guest`"
+      ],
+      "answer": 3,
+      "explanation": "An empty string is falsy, so `||` moves on and returns the value on its right. `||` is a common way to give a default value."
+    },
+    {
+      "id": "w04-q09",
+      "objective": 0,
+      "type": "spot-the-bug",
+      "difficulty": "hard",
+      "question": "The balance is 50, but the console shows \"Balance: 0\" and \"Empty\" is never logged. What's the bug?",
+      "code": [
+        "let balance = 50;",
+        "",
+        "if (balance = 0) {",
+        "  console.log(\"Empty\");",
+        "}",
+        "console.log(\"Balance: \" + balance);"
+      ],
+      "codeLang": "js",
+      "options": [
+        "`let` should be `const`",
+        "You can't compare numbers to 0",
+        "The `if` needs an `else`",
+        "`=` assigns 0 to `balance`; the comparison should be `===`"
+      ],
+      "answer": 3,
+      "explanation": "A single `=` assigns. `balance = 0` sets balance to 0, and the condition becomes 0, which is falsy, so the block never runs. Use `===` to compare. Logging the variable, as here, is how you spot it in the console."
+    },
+    {
+      "id": "w04-q10",
+      "objective": 4,
+      "type": "scenario",
+      "difficulty": "medium",
+      "question": "The first 100 minutes each month are free; every minute after that costs $0.05. Which pseudocode calculates the cost correctly, including for customers who use fewer than 100 minutes?",
+      "options": [
+        "extra = the larger of (minutes − 100) and 0; cost = extra × 0.05",
+        "extra = minutes − 100; cost = extra × 0.05",
+        "cost = minutes × 0.05 − 100",
+        "if minutes > 100 then cost = minutes × 0.05"
+      ],
+      "answer": 0,
+      "explanation": "Only minutes above 100 are charged, and the charge can never go negative. Subtracting 100 without a floor gives a negative cost for someone who used 60 minutes, and multiplying all minutes charges for the free ones too. Writing pseudocode first helps you test cases like these before coding."
+    }
+  ]
+}

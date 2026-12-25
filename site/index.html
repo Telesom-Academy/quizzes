@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Weekly quizzes · Telesom Academy Full-Stack Bootcamp</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="top">
+        <p class="eyebrow">Telesom Academy · Full-Stack Bootcamp</p>
+        <h1>Weekly quizzes</h1>
+        <p class="lead">A quick self-check at the end of each week. Nothing is graded: answer honestly, read the explanations, and bring what you got wrong to Session 3.</p>
+      </header>
+
+      <ol class="weeks" id="weeks" aria-live="polite">
+        <li class="week">
+          <a href="https://github.com/Telesom-Academy/git-quiz">
+            <span class="num">Week 1</span>
+            <span class="name">Dev environment, terminal, Git &amp; GitHub</span>
+            <span class="meta">On GitHub ↗</span>
+          </a>
+        </li>
+      </ol>
+      <p class="error" id="error" hidden>Couldn't load the quiz list. Refresh the page to try again.</p>
+    </main>
+    <script src="app.js"></script>
+    <script>renderIndex();</script>
+  </body>
+</html>

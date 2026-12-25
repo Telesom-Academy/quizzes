@@ -1,0 +1,13 @@
+{
+  "name": "quizzes",
+  "private": true,
+  "type": "module",
+  "description": "Weekly self-check quizzes for the Telesom Academy Full-Stack Bootcamp",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs --check",
+    "site": "node scripts/build.mjs --site",
+    "dev": "node scripts/build.mjs --site && npx --yes serve dist"
+  },
+  "engines": { "node": ">=20" }
+}

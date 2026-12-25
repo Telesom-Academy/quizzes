@@ -1,0 +1,237 @@
+{
+  "week": 5,
+  "title": "JavaScript fundamentals II",
+  "objectives": [
+    "Write function declarations, expressions and arrow functions with parameters and return values.",
+    "Explain variable scope and hoisting.",
+    "Create and change arrays, and use loops (for, while, for...of) to process them.",
+    "Model real data with objects and arrays of objects.",
+    "Use array methods: map, filter, find, reduce and sort."
+  ],
+  "questions": [
+    {
+      "id": "w05-q01",
+      "objective": 0,
+      "type": "spot-the-bug",
+      "difficulty": "medium",
+      "question": "This logs `undefined` instead of `8`. Why?",
+      "code": [
+        "const double = (n) => {",
+        "  n * 2;",
+        "};",
+        "console.log(double(4));"
+      ],
+      "codeLang": "js",
+      "options": [
+        "Arrow functions can't take parameters in brackets",
+        "`const` functions can't be called",
+        "With curly braces, an arrow function needs `return`",
+        "`n * 2` should be `n ** 2`"
+      ],
+      "answer": 2,
+      "explanation": "With `{ }` the body is a normal block, so you must write `return n * 2;`. Without braces, `(n) => n * 2` returns the value automatically."
+    },
+    {
+      "id": "w05-q02",
+      "objective": 1,
+      "type": "predict-the-output",
+      "difficulty": "medium",
+      "question": "What does this log?",
+      "code": [
+        "let count = 1;",
+        "",
+        "function add() {",
+        "  let count = 5;",
+        "  count++;",
+        "}",
+        "",
+        "add();",
+        "console.log(count);"
+      ],
+      "codeLang": "js",
+      "options": [
+        "`1`",
+        "`2`",
+        "`5`",
+        "`6`"
+      ],
+      "answer": 0,
+      "explanation": "The `let count` inside the function is a new variable that only exists inside `add`. It shadows the outer one, so `count++` changes the inner copy and the outer `count` stays 1."
+    },
+    {
+      "id": "w05-q03",
+      "objective": 1,
+      "type": "predict-the-output",
+      "difficulty": "hard",
+      "question": "What happens when this runs?",
+      "code": [
+        "sayHi();",
+        "",
+        "const sayHi = () => {",
+        "  console.log(\"Hi!\");",
+        "};"
+      ],
+      "codeLang": "js",
+      "options": [
+        "It logs `Hi!`",
+        "Nothing happens",
+        "It logs `undefined`",
+        "It throws a `ReferenceError` because `sayHi` is used before it is initialised"
+      ],
+      "answer": 3,
+      "explanation": "Function declarations (`function sayHi() {}`) are hoisted, so they can be called before the line they're written on. A `const` holding an arrow function is not available until its line runs. Calling it earlier throws."
+    },
+    {
+      "id": "w05-q04",
+      "objective": 2,
+      "type": "predict-the-output",
+      "difficulty": "easy",
+      "question": "What does this log?",
+      "code": [
+        "const items = [\"rice\", \"tea\"];",
+        "items.push(\"milk\");",
+        "console.log(items.length);"
+      ],
+      "codeLang": "js",
+      "options": [
+        "`2`",
+        "`3`",
+        "It throws, because `items` is a `const`",
+        "`undefined`"
+      ],
+      "answer": 1,
+      "explanation": "`const` stops you from reassigning the variable to a new array, but the array itself can still be changed. `push` adds an item, so the length is 3."
+    },
+    {
+      "id": "w05-q05",
+      "objective": 2,
+      "type": "predict-the-output",
+      "difficulty": "easy",
+      "question": "What does this log?",
+      "code": [
+        "const prices = [10, 20, 30];",
+        "let total = 0;",
+        "",
+        "for (const price of prices) {",
+        "  if (price > 15) {",
+        "    total += price;",
+        "  }",
+        "}",
+        "console.log(total);"
+      ],
+      "codeLang": "js",
+      "options": [
+        "`60`",
+        "`50`",
+        "`30`",
+        "`20`"
+      ],
+      "answer": 1,
+      "explanation": "`for...of` visits each value. Only 20 and 30 are above 15, so the total is 50."
+    },
+    {
+      "id": "w05-q06",
+      "objective": 4,
+      "type": "concept",
+      "difficulty": "easy",
+      "question": "You have an array of prices in dollars and need a new array of the same prices in shillings. Which method fits?",
+      "options": [
+        "`filter`",
+        "`find`",
+        "`map`",
+        "`reduce`"
+      ],
+      "answer": 2,
+      "explanation": "`map` returns a new array of the same length, with each item transformed by your function. `filter` keeps some items, `find` returns one item, and `reduce` combines everything into one value."
+    },
+    {
+      "id": "w05-q07",
+      "objective": 4,
+      "type": "predict-the-output",
+      "difficulty": "medium",
+      "question": "What does this log?",
+      "code": [
+        "const products = [",
+        "  { name: \"Tea\", stock: 0 },",
+        "  { name: \"Rice\", stock: 12 },",
+        "  { name: \"Milk\", stock: 0 },",
+        "];",
+        "",
+        "const out = products.filter((p) => p.stock === 0);",
+        "console.log(out.length, products.length);"
+      ],
+      "codeLang": "js",
+      "options": [
+        "`2 3`",
+        "`2 1`",
+        "`1 3`",
+        "`3 3`"
+      ],
+      "answer": 0,
+      "explanation": "`filter` returns a new array with the matching items (Tea and Milk) and leaves the original array unchanged, so it still has 3 items."
+    },
+    {
+      "id": "w05-q08",
+      "objective": 4,
+      "type": "predict-the-output",
+      "difficulty": "medium",
+      "question": "What is `revenue`?",
+      "code": [
+        "const sales = [",
+        "  { price: 2, qty: 3 },",
+        "  { price: 5, qty: 1 },",
+        "];",
+        "",
+        "const revenue = sales.reduce(",
+        "  (sum, sale) => sum + sale.price * sale.qty,",
+        "  0",
+        ");"
+      ],
+      "codeLang": "js",
+      "options": [
+        "`7`",
+        "`10`",
+        "`[6, 5]`",
+        "`11`"
+      ],
+      "answer": 3,
+      "explanation": "`reduce` starts `sum` at 0, then adds each sale's price × quantity: 0 + 6 + 5 = 11."
+    },
+    {
+      "id": "w05-q09",
+      "objective": 4,
+      "type": "spot-the-bug",
+      "difficulty": "hard",
+      "question": "This logs `[10, 100, 9]`. Why isn't it sorted from smallest to largest?",
+      "code": [
+        "const qty = [10, 9, 100];",
+        "qty.sort();",
+        "console.log(qty);"
+      ],
+      "codeLang": "js",
+      "options": [
+        "`sort` only works on strings, so the numbers must be converted first",
+        "The array must be declared with `let` to be sorted",
+        "`sort` returns a new array and the original is unchanged",
+        "Without a compare function, `sort` compares values as text; use `qty.sort((a, b) => a - b)`"
+      ],
+      "answer": 3,
+      "explanation": "By default `sort` turns items into strings and sorts them alphabetically, so \"100\" comes before \"9\". Pass `(a, b) => a - b` for ascending numbers, or `b - a` for descending."
+    },
+    {
+      "id": "w05-q10",
+      "objective": 3,
+      "type": "scenario",
+      "difficulty": "medium",
+      "question": "The shop wants total revenue for each category (Drinks, Food, Household). What's the most useful shape for the result?",
+      "options": [
+        "`{ Drinks: 120, Food: 340, Household: 95 }`",
+        "`[120, 340, 95]`",
+        "`\"Drinks 120, Food 340, Household 95\"`",
+        "Three separate variables: `drinks`, `food`, `household`"
+      ],
+      "answer": 0,
+      "explanation": "An object keyed by category name keeps each total next to its label, works for any number of categories, and lets you read one directly, like `totals.Food`. A bare array loses the labels, and a string can't be used for further maths."
+    }
+  ]
+}

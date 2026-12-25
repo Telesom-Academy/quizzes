@@ -1,0 +1,200 @@
+{
+  "week": 3,
+  "title": "CSS, Flexbox, Grid & responsive design",
+  "objectives": [
+    "Apply the box model, specificity and the cascade to style pages.",
+    "Build one-dimensional layouts with Flexbox and two-dimensional layouts with Grid.",
+    "Make layouts responsive with media queries and a mobile-first approach.",
+    "Use CSS variables, Google Fonts and consistent spacing.",
+    "Recreate a design from a Figma file or screenshot."
+  ],
+  "questions": [
+    {
+      "id": "w03-q01",
+      "objective": 0,
+      "type": "predict-the-output",
+      "difficulty": "medium",
+      "question": "No `box-sizing` is set anywhere. How wide is the card on screen, including its border?",
+      "code": [
+        ".card {",
+        "  width: 200px;",
+        "  padding: 20px;",
+        "  border: 5px solid #ccc;",
+        "}"
+      ],
+      "codeLang": "css",
+      "options": [
+        "200px",
+        "225px",
+        "245px",
+        "250px"
+      ],
+      "answer": 3,
+      "explanation": "The default is `box-sizing: content-box`, so `width` covers only the content. Padding and border are added on both sides: 200 + 20 + 20 + 5 + 5 = 250px."
+    },
+    {
+      "id": "w03-q02",
+      "objective": 0,
+      "type": "concept",
+      "difficulty": "easy",
+      "question": "Many projects start with `* { box-sizing: border-box; }`. What does it change?",
+      "options": [
+        "`width` and `height` now include padding and border",
+        "It removes all borders",
+        "It adds a border to every element",
+        "It stops elements from overflowing the page"
+      ],
+      "answer": 0,
+      "explanation": "With `border-box`, a 200px-wide element stays 200px wide however much padding or border you add; the content area shrinks instead. That makes layouts much easier to predict."
+    },
+    {
+      "id": "w03-q03",
+      "objective": 0,
+      "type": "predict-the-output",
+      "difficulty": "medium",
+      "question": "The HTML is `<p id=\"intro\" class=\"lead\">Welcome</p>`. What colour is the text?",
+      "code": [
+        "#intro { color: blue; }",
+        ".lead  { color: red; }",
+        "p      { color: green; }"
+      ],
+      "codeLang": "css",
+      "options": [
+        "Black, because the rules cancel each other out",
+        "Red",
+        "Green",
+        "Blue"
+      ],
+      "answer": 3,
+      "explanation": "All three rules match, so specificity decides: an id beats a class, and a class beats an element selector. The order of the rules doesn't matter here."
+    },
+    {
+      "id": "w03-q04",
+      "objective": 0,
+      "type": "predict-the-output",
+      "difficulty": "easy",
+      "question": "Both rules are in the same stylesheet, in this order. What background does `.btn` get?",
+      "code": [
+        ".btn { background: orange; }",
+        "/* ...100 lines later... */",
+        ".btn { background: teal; }"
+      ],
+      "codeLang": "css",
+      "options": [
+        "Orange, because it was defined first",
+        "Teal, because the later rule wins",
+        "A mix of both colours",
+        "Neither; the browser ignores duplicate rules"
+      ],
+      "answer": 1,
+      "explanation": "When two rules have the same specificity, the cascade picks the one that comes last. This is a common source of \"why isn't my style working?\" bugs."
+    },
+    {
+      "id": "w03-q05",
+      "objective": 1,
+      "type": "concept",
+      "difficulty": "easy",
+      "question": "A `.hero` container has `display: flex` (row direction). Which pair of properties centres its content horizontally and vertically?",
+      "options": [
+        "`justify-content: center` and `align-items: center`",
+        "`text-align: center` and `vertical-align: middle`",
+        "`margin: auto` and `padding: auto`",
+        "`align-content: center` and `float: center`"
+      ],
+      "answer": 0,
+      "explanation": "In a row flex container, `justify-content` works along the main axis (horizontal) and `align-items` along the cross axis (vertical). The container also needs a height for vertical centring to be visible."
+    },
+    {
+      "id": "w03-q06",
+      "objective": 1,
+      "type": "scenario",
+      "difficulty": "medium",
+      "question": "The landing page needs a photo gallery laid out in rows and columns, with some photos spanning two columns. Which tool fits best?",
+      "options": [
+        "Flexbox",
+        "Floats",
+        "CSS Grid",
+        "Absolute positioning"
+      ],
+      "answer": 2,
+      "explanation": "Grid controls rows and columns at the same time, and items can span cells. Flexbox is one-dimensional: great for a row of buttons or a navbar, harder for a true grid."
+    },
+    {
+      "id": "w03-q07",
+      "objective": 1,
+      "type": "predict-the-output",
+      "difficulty": "medium",
+      "question": "The gallery has 7 photos. How many rows does the grid create?",
+      "code": [
+        ".gallery {",
+        "  display: grid;",
+        "  grid-template-columns: repeat(3, 1fr);",
+        "  gap: 16px;",
+        "}"
+      ],
+      "codeLang": "css",
+      "options": [
+        "2",
+        "3",
+        "7",
+        "1"
+      ],
+      "answer": 1,
+      "explanation": "Three columns per row: 3 + 3 + 1. The seventh photo starts a third row, and Grid creates that row automatically."
+    },
+    {
+      "id": "w03-q08",
+      "objective": 2,
+      "type": "concept",
+      "difficulty": "medium",
+      "question": "In a mobile-first stylesheet, how do you add a two-column layout for tablets and larger?",
+      "options": [
+        "Write the two-column layout first, then use `@media (max-width: 768px)` for phones",
+        "Use `@media (width: 768px)`",
+        "Make a separate stylesheet for every device",
+        "Write the one-column phone layout first, then use `@media (min-width: 768px)` for the two-column layout"
+      ],
+      "answer": 3,
+      "explanation": "Mobile first means the base styles are for small screens, and `min-width` queries add to them as the screen grows. `width: 768px` would only match a screen exactly 768px wide."
+    },
+    {
+      "id": "w03-q09",
+      "objective": 3,
+      "type": "spot-the-bug",
+      "difficulty": "easy",
+      "question": "The button text isn't turning green. What's wrong?",
+      "code": [
+        ":root {",
+        "  --brand: #0a7f5a;",
+        "}",
+        ".btn {",
+        "  color: --brand;",
+        "}"
+      ],
+      "codeLang": "css",
+      "options": [
+        "Variables must be declared inside `.btn`",
+        "`:root` should be `root`",
+        "Variable names can't contain dashes",
+        "You read a variable with `var(--brand)`, not `--brand`"
+      ],
+      "answer": 3,
+      "explanation": "Declaring a custom property uses `--name`, but using it needs `var(--brand)`. The browser sees `color: --brand` as invalid and ignores the whole line."
+    },
+    {
+      "id": "w03-q10",
+      "objective": 2,
+      "type": "scenario",
+      "difficulty": "hard",
+      "question": "On a real phone, the page looks like a shrunken desktop site, and your `min-width`/`max-width` media queries never seem to trigger. It looks fine in DevTools' device mode. What is most likely missing?",
+      "options": [
+        "`<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">` in the `<head>`",
+        "A `<link>` to Google Fonts",
+        "`box-sizing: border-box`",
+        "A `max-width` on the `<body>`"
+      ],
+      "answer": 0,
+      "explanation": "Without the viewport meta tag, mobile browsers pretend the screen is about 980px wide and zoom out, so phone-sized media queries never match. Always include it in every page's `<head>`."
+    }
+  ]
+}
